@@ -73,3 +73,14 @@ SkillMe – Python Engineering Internship
 Project: PySentinel – Automated Web Intelligence & System Monitor
 
 Week 1: System Health Snapshot
+
+## Week 2 – Configurable Checks with Classes
+
+Run `python main.py` three times to generate your own history, then run
+`python main.py --summary` to see failure counts. No external packages needed.
+The three check classes reuse the Week 1 functions. Edit `config.json` to change
+thresholds or folders. Paths default to the project folder; use `~/Downloads`
+to scan Downloads. Disk checks warn within five percentage points above the
+minimum; size checks warn at 80% of the maximum and fail above the maximum.
+Set `min_free_percent` to 101 temporarily to test failure, then restore it to 20.
+History retains only the last 50 runs. Review filenames in history before sharing.
