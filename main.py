@@ -3,7 +3,8 @@ import json
 import os
 from datetime import datetime
 from config import BASE_DIR, load_config
-from checks import DiskSpaceCheck, FolderSizeCheck, LargeFileCheck
+from checks import DiskSpaceCheck, FolderSizeCheck, LargeFileCheck, WebsiteCheck
+from uptime_report import log_website, report
 
 HISTORY = BASE_DIR / 'history.json'
 COLORS = {'OK': '\033[92m', 'WARN': '\033[93m', 'FAIL': '\033[91m'}
@@ -35,11 +36,15 @@ def run_monitor():
     checks = [DiskSpaceCheck(c['disk_path'], c['min_free_percent']),
               FolderSizeCheck(c['watch_folder'], c['max_folder_mb']),
               LargeFileCheck(c['watch_folder'], c['max_file_mb'])]
-    print('===== PYSENTINEL - WEEK 2 =====')
+    checks.extend(WebsiteCheck(url, c.get('request_timeout', 5), c.get('slow_response_ms', 1000))
+                  for url in c.get('sites', []))
+    print('===== PYSENTINEL - WEEK 3 =====')
     results = []
     for check in checks:
         result = check.run()
         results.append(result)
+        if isinstance(check, WebsiteCheck):
+            log_website(result)
         status = result['status']
         print(f"{COLORS[status]}[{status}] {result['name']}: {result['detail']}\033[0m")
     save_history(results)
@@ -50,8 +55,14 @@ if __name__ == '__main__':
         os.system('')
     parser = argparse.ArgumentParser()
     parser.add_argument('--summary', action='store_true')
+    parser.add_argument('--uptime', action='store_true')
     args = parser.parse_args()
     try:
-        show_summary() if args.summary else run_monitor()
+        if args.uptime:
+            report()
+        elif args.summary:
+            show_summary()
+        else:
+            run_monitor()
     except (OSError, ValueError, KeyError, TypeError) as e:
         print(f'Error: {e}')
