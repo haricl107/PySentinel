@@ -84,3 +84,31 @@ to scan Downloads. Disk checks warn within five percentage points above the
 minimum; size checks warn at 80% of the maximum and fail above the maximum.
 Set `min_free_percent` to 101 temporarily to test failure, then restore it to 20.
 History retains only the last 50 runs. Review filenames in history before sharing.
+
+
+## Week 3 – Website Uptime Checks with requests
+
+Install and run:
+
+```bash
+python -m pip install -r requirements.txt
+python main.py
+python main.py --uptime
+python main.py --summary
+```
+
+Six URLs are configured in config.json, including a reserved .invalid hostname
+for testing connection failure. Each request uses a five-second timeout
+(connect/read timeout, not a strict total deadline). Successful HTTP 2xx
+responses are OK, or WARN above 1000 ms; other codes and network errors are FAIL.
+Redirects are followed by requests. System checks remain active.
+
+uptime.csv appends timestamp, URL, HTTP status code, response milliseconds and
+status. Uptime is the percentage of samples marked OK or WARN, not continuous
+availability. Average response time includes all received HTTP responses;
+network failures without responses are excluded.
+
+To verify, run twice online, then disconnect all network connections and run
+again. The monitor should report readable failures without crashing. Reconnect
+and run the uptime report. The CSV starts with a header only; actual results
+are generated locally. Do not publish sensitive local filenames or logs.
