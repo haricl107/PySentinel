@@ -112,3 +112,17 @@ To verify, run twice online, then disconnect all network connections and run
 again. The monitor should report readable failures without crashing. Reconnect
 and run the uptime report. The CSV starts with a header only; actual results
 are generated locally. Do not publish sensitive local filenames or logs.
+
+## Week 4 – Scheduled Monitoring, Alerts and Tests
+
+Install dependencies with `python -m pip install -r requirements.txt`.
+Run `python main.py watch --every 60` for continuous monitoring. For a short demo use `--every 5`. The interval is the sleep after each round, not a fixed wall-clock schedule. Press Ctrl+C to stop cleanly.
+
+The watcher reloads config.json each round. Two consecutive FAIL results trigger one alert per check; WARN resets the consecutive failure count but an active alert clears only on OK. Alerts and recoveries are printed and appended to alerts.log. Counters reset when the process restarts. The reserved .invalid URL demonstrates failure. To demonstrate recovery, temporarily set min_free_percent to 101, wait two rounds, then restore 20.
+
+Open status.html in your browser after the first round (PowerShell: `Start-Process status.html`). It is regenerated each round and refreshes automatically. Existing config keys control paths, disk and size thresholds, website URLs, request timeout and slow-response threshold. Existing --summary and --uptime commands remain available.
+
+Run `python -m pytest -q` for four offline tests covering thresholds, alerts, uptime maths and mocked connection failure. No real network requests are made by these tests.
+
+### Demo evidence
+Capture the terminal after three rounds and an alert, the browser status page, and the pytest result. Add actual screenshots here after local verification; no fabricated screenshots or logs are included.
