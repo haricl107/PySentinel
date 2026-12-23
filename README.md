@@ -124,5 +124,34 @@ Open status.html in your browser after the first round (PowerShell: `Start-Proce
 
 Run `python -m pytest -q` for four offline tests covering thresholds, alerts, uptime maths and mocked connection failure. No real network requests are made by these tests.
 
-### Demo evidence
-Capture the terminal after three rounds and an alert, the browser status page, and the pytest result. Add actual screenshots here after local verification; no fabricated screenshots or logs are included.
+
+### Verified local execution – 23 December 2026
+
+The following results were recorded during a Windows PowerShell run with Python 3.13:
+
+| Verification | Result |
+| --- | --- |
+| Automated tests | 4 passed in 0.69s |
+| Scheduled monitoring | 8 completed rounds |
+| Consecutive failure alerts | 2 alerts, triggered in round 2 |
+| Duplicate alert suppression | No repeated alerts in rounds 3–8 |
+| HTML dashboard | status.html generated each round |
+| Graceful shutdown | Watch stopped cleanly |
+| Recovery logic | Automated test passed; live recovery not yet documented |
+
+Actual terminal excerpts:
+
+```text
+python -m pytest -q
+.... [100%]
+4 passed in 0.69s
+
+2026-12-23T18:30:13 ALERT: Website: https://www.wikipedia.org - HTTP 403 | 765.86 ms
+2026-12-23T18:30:13 ALERT: Website: https://pysentinel-test.invalid - Connection failed (network or DNS unavailable)
+
+Watch stopped cleanly. Goodbye!
+```
+
+HTTP 403 indicates access was forbidden, not necessarily that Wikipedia was offline. The .invalid hostname is deliberately configured to exercise failure handling.
+
+The status page and alert log are generated locally. Actual dashboard and terminal screenshots can be added when available; the evidence above is transcribed from the recorded execution, not simulated.
