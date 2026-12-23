@@ -1,6 +1,9 @@
 import argparse
 import json
 import os
+import time
+from alerts import AlertTracker
+from dashboard import write_status
 from datetime import datetime
 from config import BASE_DIR, load_config
 from checks import DiskSpaceCheck, FolderSizeCheck, LargeFileCheck, WebsiteCheck
@@ -38,7 +41,7 @@ def run_monitor():
               LargeFileCheck(c['watch_folder'], c['max_file_mb'])]
     checks.extend(WebsiteCheck(url, c.get('request_timeout', 5), c.get('slow_response_ms', 1000))
                   for url in c.get('sites', []))
-    print('===== PYSENTINEL - WEEK 3 =====')
+    print('===== PYSENTINEL - WEEK 4 =====')
     results = []
     for check in checks:
         result = check.run()
@@ -49,6 +52,22 @@ def run_monitor():
         print(f"{COLORS[status]}[{status}] {result['name']}: {result['detail']}\033[0m")
     save_history(results)
     print('Results saved to history.json')
+    return results
+
+def watch(every):
+    tracker = AlertTracker()
+    round_number = 0
+    try:
+        while True:
+            round_number += 1
+            print(f'\n--- Watch round {round_number} ---')
+            results = run_monitor()
+            tracker.update(results)
+            path = write_status(results, every)
+            print(f'Status page: {path}')
+            time.sleep(every)
+    except KeyboardInterrupt:
+        print('\nWatch stopped cleanly. Goodbye!')
 
 if __name__ == '__main__':
     if os.name == 'nt':
@@ -56,13 +75,19 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--summary', action='store_true')
     parser.add_argument('--uptime', action='store_true')
+    parser.add_argument('mode', nargs='?', choices=['watch'])
+    parser.add_argument('--every', type=int, default=60)
     args = parser.parse_args()
+    if args.every < 1:
+        parser.error('--every must be positive')
     try:
-        if args.uptime:
+        if args.mode == 'watch':
+            watch(args.every)
+        elif args.uptime:
             report()
         elif args.summary:
             show_summary()
         else:
-            run_monitor()
+            write_status(run_monitor())
     except (OSError, ValueError, KeyError, TypeError) as e:
         print(f'Error: {e}')
